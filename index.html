@@ -327,7 +327,13 @@ if (location.hash === "#subastas") cambiarVista("subastas");
 // ===== Inicio =====
 (async () => {
   cargarEstado();
-  try { await cargarOfertas(); if (vista === "ofertas") pintar(); }
+  try {
+    await cargarOfertas(); if (vista === "ofertas") pintar();
+    // Enlace directo a una oferta (?id=… o ?oferta=…), por ejemplo si viene del enlace portero
+    const ref = new URLSearchParams(location.search).get("id") || new URLSearchParams(location.search).get("oferta");
+    const o = ref && ofertas.find((x) => String(x.id) === ref || String(x.codigo) === ref);
+    if (o) abrirOferta(o);
+  }
   catch { $("#contenido").innerHTML = '<p class="estado">No se han podido cargar las ofertas. Inténtalo en unos minutos.</p>'; }
 })();
 </script>
