@@ -325,8 +325,31 @@ $("#ficha").addEventListener("click", (e) => { if (e.target === $("#ficha")) $("
 if (location.hash === "#subastas") cambiarVista("subastas");
 
 // ===== Inicio =====
+// PORTERO-OFERTAS: si la web principal responde desde el móvil del cliente, se le manda allí. «?quedarse» lo evita (para mirar el respaldo).
+const WEB_PRINCIPAL = "https://ofertas.rutascars.es/";
+async function principalResponde() {
+  if (new URLSearchParams(location.search).has("quedarse")) return false;
+  const corte = new AbortController(), t = setTimeout(() => corte.abort(), 4000);
+  try { await fetch(WEB_PRINCIPAL + "?portero=" + Date.now(), { method: "HEAD", mode: "no-cors", cache: "no-store", signal: corte.signal }); return true; }
+  catch { return false; }
+  finally { clearTimeout(t); }
+}
+async function apagado() {
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/respaldo_encendido`, { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json" }, body: "{}" });
+    return r.ok && (await r.json()) === false;
+  } catch { return false; }
+}
 (async () => {
+  if (await principalResponde()) return location.replace(WEB_PRINCIPAL + location.search + (location.hash === "#subastas" && !location.search ? "?subastas" : ""));
+  if (await apagado()) {
+    $("#contenido").innerHTML = `<p class="estado">Esta web de respaldo no está disponible ahora mismo.<br>Entra en <a href="${WEB_PRINCIPAL}">ofertas.rutascars.es</a></p>`;
+    for (const s of ["#tab-ofertas", "#tab-subastas", "#buscar", "#fecha"]) $(s).hidden = true;
+    return;
+  }
   cargarEstado();
+  const qs = new URLSearchParams(location.search);
+  if (qs.has("subastas") || qs.has("sid") || qs.has("subasta")) return cambiarVista("subastas");
   try {
     await cargarOfertas(); if (vista === "ofertas") pintar();
     // Enlace directo a una oferta (?id=… o ?oferta=…), por ejemplo si viene del enlace portero
