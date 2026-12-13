@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rutas Cars · Ofertas y subastas</title>
+<meta name="robots" content="noindex">
+<style>
+  :root {
+    --fondo: #0d1117; --panel: #161b22; --borde: #2a313c; --texto: #e6edf3; --suave: #9aa4b2;
+    --acento: #f2b705; --ok: #3fb950; --aviso: #d29922;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: var(--texto); }
+  header { padding: 18px 20px 12px; border-bottom: 1px solid var(--borde); position: sticky; top: 0; background: rgba(13,17,23,.96); backdrop-filter: blur(6px); z-index: 5; }
+  .marca { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .marca h1 { margin: 0; font-size: 22px; letter-spacing: .5px; }
+  .marca h1 span { color: var(--acento); }
+  .marca small { color: var(--suave); }
+  .aviso { margin: 12px 20px 0; padding: 10px 14px; border: 1px solid #4d3b0b; background: #2a2108; border-radius: 10px; color: #f5d77a; font-size: 14px; line-height: 1.45; }
+  nav { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+  nav button { background: var(--panel); color: var(--texto); border: 1px solid var(--borde); padding: 8px 14px; border-radius: 999px; font-size: 15px; cursor: pointer; }
+  nav button[aria-selected="true"] { background: var(--acento); color: #111; border-color: var(--acento); font-weight: 600; }
+  nav input, nav select { background: var(--panel); color: var(--texto); border: 1px solid var(--borde); padding: 8px 12px; border-radius: 999px; font-size: 15px; }
+  nav input { flex: 1; min-width: 160px; }
+  main { padding: 16px 20px 40px; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .tarjeta { background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; cursor: pointer; }
+  .tarjeta:hover { border-color: #3d4654; }
+  .foto { aspect-ratio: 4/3; background: #0b0f14 center/cover no-repeat; position: relative; }
+  .foto .sinfoto { position: absolute; inset: 0; display: grid; place-items: center; color: var(--suave); font-size: 13px; }
+  .chip { position: absolute; top: 10px; left: 10px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .chip.reservada { background: var(--aviso); color: #111; }
+  .chip.nfotos { left: auto; right: 10px; background: rgba(0,0,0,.6); color: #fff; font-weight: 500; }
+  .info { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .info h3 { margin: 0; font-size: 16px; line-height: 1.3; }
+  .datos { color: var(--suave); font-size: 13px; }
+  .precio { font-size: 20px; font-weight: 700; color: var(--acento); }
+  .grupo { margin: 22px 0 10px; color: var(--suave); font-size: 14px; text-transform: uppercase; letter-spacing: .6px; }
+  .estado { color: var(--suave); padding: 40px 0; text-align: center; }
+  .mas { display: block; margin: 20px auto 0; background: var(--panel); color: var(--texto); border: 1px solid var(--borde); padding: 10px 18px; border-radius: 999px; cursor: pointer; font-size: 15px; }
+  dialog { width: min(860px, 96vw); max-height: 92vh; border: 1px solid var(--borde); border-radius: 16px; background: var(--panel); color: var(--texto); padding: 0; }
+  dialog::backdrop { background: rgba(0,0,0,.7); }
+  .ficha-cab { display: flex; justify-content: space-between; align-items: start; gap: 10px; padding: 16px 18px; border-bottom: 1px solid var(--borde); }
+  .ficha-cab h2 { margin: 0; font-size: 19px; }
+  .cerrar { background: none; border: 1px solid var(--borde); color: var(--texto); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+  .galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; padding: 14px 18px; }
+  .galeria a img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 8px; display: block; }
+  .cuerpo { padding: 0 18px 18px; font-size: 14px; line-height: 1.55; white-space: pre-line; }
+  .cuerpo h4 { margin: 14px 0 4px; font-size: 14px; color: var(--suave); text-transform: uppercase; letter-spacing: .5px; white-space: normal; }
+  .videos a { color: var(--acento); }
+  .btn-interes { background: var(--acento); color: #111; border: 0; border-radius: 999px; padding: 9px 14px; font-weight: 700; font-size: 15px; cursor: pointer; width: 100%; margin-top: 4px; }
+  .btn-wa { background: #25d366; color: #082; color: #06301a; border: 0; border-radius: 999px; padding: 10px 14px; font-weight: 700; font-size: 15px; cursor: pointer; text-decoration: none; display: block; text-align: center; }
+  form.interes { padding: 16px 18px 20px; display: grid; gap: 10px; }
+  form.interes label { font-size: 13px; color: var(--suave); display: grid; gap: 4px; }
+  form.interes input, form.interes textarea { background: #0d1117; color: var(--texto); border: 1px solid var(--borde); border-radius: 10px; padding: 10px 12px; font-size: 16px; font-family: inherit; }
+  .ok { color: var(--ok); font-weight: 600; }
+  .error { color: #f85149; }
+  .trampa { position: absolute; left: -9999px; }
+  footer { color: var(--suave); font-size: 12px; text-align: center; padding: 0 20px 30px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="marca">
+    <h1>RUTAS <span>CARS</span></h1>
+    <small>Ofertas y subastas · web de respaldo</small>
+  </div>
+  <nav>
+    <button id="tab-ofertas" aria-selected="true">Ofertas</button>
+    <button id="tab-subastas" aria-selected="false">Subastas</button>
+    <input id="buscar" type="search" placeholder="Buscar marca, modelo, año…" aria-label="Buscar">
+    <select id="fecha" aria-label="Fecha de subasta" hidden></select>
+  </nav>
+</header>
+
+<div class="aviso" id="aviso">
+  Estás en la <b>web de respaldo</b> de Rutas Cars. La usamos cuando la web principal no está disponible
+  (por ejemplo, por los bloqueos durante los partidos de fútbol). <span id="actualizado"></span>
+</div>
+
+<main id="contenido"><p class="estado">Cargando…</p></main>
+
+<dialog id="ficha"></dialog>
+
+<footer>© Rutas Cars · Los precios y la disponibilidad pueden haber cambiado desde la última actualización.</footer>
+
+<script>
+// ===== Configuración =====
+const SUPABASE_URL = "https://ygcuunshpfzhpqiwnugo.supabase.co";
+// Clave pública (la misma que ya usa la web). Solo da lectura a las tablas de respaldo.
+const SUPABASE_KEY = "sb_publishable_-9ouO-0Sxk_-kFB3O8OMgw_9SYtQbXK";
+const WHATSAPP = "34694932349"; // número que sale en los anuncios (con prefijo, sin "+"). Cambiar si hace falta.
+const POR_PAGINA = 48;
+
+// ===== Utilidades =====
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const n = (x) => (x === null || x === undefined || x === "" ? null : Number(x));
+const fmt = (x) => (n(x) === null ? "" : n(x).toLocaleString("es-ES"));
+const seguraUrl = (u) => (typeof u === "string" && /^https:\/\//.test(u) ? u : "");
+// Nunca mostrar datos internos aunque llegaran en el texto
+const PRIVADO = /(beneficio|margen|coste|costo|precio\s+(de\s+)?compra)/i;
+const publico = (t) => String(t ?? "").split("\n").filter((l) => !PRIVADO.test(l)).join("\n").trim();
+
+async function api(ruta) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/${ruta}`, {
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+  });
+  if (!r.ok) throw new Error(`Error ${r.status}`);
+  return r.json();
+}
+
+// ===== Estado =====
+let vista = "ofertas";
+let ofertas = [];
+let subastas = [];
+let fechasSubasta = [];
+let mostradas = POR_PAGINA;
+
+// ===== Carga =====
+async function cargarEstado() {
+  try {
+    const [e] = await api("respaldo_estado?select=actualizado_en&clave=eq.ultima_sincronizacion");
+    if (e?.actualizado_en) {
+      const d = new Date(e.actualizado_en);
+      $("#actualizado").textContent = `Datos actualizados el ${d.toLocaleDateString("es-ES")} a las ${d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}.`;
+    }
+  } catch {}
+}
+
+async function cargarOfertas() {
+  ofertas = await api("respaldo_ofertas?select=*&order=orden.asc.nullslast,creado_en.desc&limit=1000");
+}
+
+async function cargarSubastas() {
+  // Fechas disponibles (las más recientes primero)
+  const filas = await api("respaldo_subastas?select=fecha_subasta&order=fecha_subasta.desc&limit=1000");
+  fechasSubasta = [...new Set(filas.map((f) => f.fecha_subasta).filter(Boolean))].slice(0, 30);
+  const sel = $("#fecha");
+  sel.innerHTML = fechasSubasta.map((f) => `<option value="${esc(f)}">${new Date(f + "T12:00:00").toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" })}</option>`).join("");
+  await cargarSubastasDe(fechasSubasta[0]);
+}
+
+async function cargarSubastasDe(fecha) {
+  subastas = fecha
+    ? await api(`respaldo_subastas?select=*&fecha_subasta=eq.${encodeURIComponent(fecha)}&order=subastera.asc,id.asc&limit=1000`)
+    : [];
+}
+
+// ===== Pintar =====
+function coincide(texto) {
+  const q = $("#buscar").value.trim().toLowerCase();
+  return !q || q.split(/\s+/).every((p) => texto.toLowerCase().includes(p));
+}
+
+function fotoOferta(o) {
+  const f = (o.fotos || []).map((x) => seguraUrl(x.url)).filter(Boolean);
+  return f;
+}
+
+function tarjetaOferta(o, i) {
+  const fotos = fotoOferta(o);
+  const titulo = [o.marca, o.modelo, o.version].filter(Boolean).join(" ");
+  const datos = [o.anio, o.km != null ? `${fmt(o.km)} km` : "", o.cv ? `${o.cv} CV` : "", o.combustible].filter(Boolean).join(" · ");
+  return `<article class="tarjeta" data-i="${i}" tabindex="0">
+    <div class="foto" style="${fotos[0] ? `background-image:url('${esc(fotos[0])}')` : ""}">
+      ${fotos[0] ? "" : '<div class="sinfoto">Sin foto</div>'}
+      ${o.estado === "reservada" ? '<span class="chip reservada">Reservada</span>' : ""}
+      ${fotos.length > 1 ? `<span class="chip nfotos">${fotos.length} fotos</span>` : ""}
+    </div>
+    <div class="info">
+      <h3>${esc(titulo || "Vehículo")}</h3>
+      <div class="datos">${esc(datos)}</div>
+      ${o.precio_eur ? `<div class="precio">${fmt(o.precio_eur)} €</div>` : ""}
+      <button class="btn-interes" data-interes-oferta="${i}">Me interesa</button>
+    </div>
+  </article>`;
+}
+
+function tarjetaSubasta(s) {
+  const foto = seguraUrl(s.foto_respaldo_url) || seguraUrl(s.foto_url);
+  const datos = [s.anio, s.km != null ? `${fmt(s.km)} km` : "", s.lote ? `Lote ${s.lote}` : ""].filter(Boolean).join(" · ");
+  return `<article class="tarjeta" style="cursor:default">
+    <div class="foto">
+      <div class="sinfoto">Foto no disponible</div>
+      ${foto ? `<img src="${esc(foto)}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()">` : ""}
+    </div>
+    <div class="info">
+      <h3>${esc(s.titulo || [s.anio, s.marca, s.modelo].filter(Boolean).join(" "))}</h3>
+      <div class="datos">${esc(datos)}</div>
+      ${n(s.precio_aed) ? `<div class="precio">${fmt(s.precio_aed)} AED</div>` : ""}
+      <button class="btn-interes" data-interes-subasta="${esc(s.id)}">Me interesa</button>
+    </div>
+  </article>`;
+}
+
+function pintar() {
+  const c = $("#contenido");
+  if (vista === "ofertas") {
+    const lista = ofertas
+      .map((o, i) => ({ o, i }))
+      .filter(({ o }) => coincide([o.marca, o.modelo, o.version, o.anio, o.combustible, o.codigo].join(" ")));
+    if (!lista.length) { c.innerHTML = '<p class="estado">No hay ofertas que coincidan.</p>'; return; }
+    c.innerHTML = `<div class="rejilla">${lista.slice(0, mostradas).map(({ o, i }) => tarjetaOferta(o, i)).join("")}</div>
+      ${lista.length > mostradas ? '<button class="mas" id="mas">Ver más</button>' : ""}`;
+  } else {
+    const lista = subastas.filter((s) => coincide([s.titulo, s.marca, s.modelo, s.anio, s.subastera, s.lote].join(" ")));
+    if (!lista.length) { c.innerHTML = '<p class="estado">No hay vehículos que coincidan en esta subasta.</p>'; return; }
+    const grupos = {};
+    lista.slice(0, mostradas).forEach((s) => (grupos[s.subastera || "Subasta"] ??= []).push(s));
+    c.innerHTML = Object.entries(grupos)
+      .map(([nom, items]) => `<div class="grupo">${esc(nom)} · ${items.length}</div><div class="rejilla">${items.map(tarjetaSubasta).join("")}</div>`)
+      .join("") + (lista.length > mostradas ? '<button class="mas" id="mas">Ver más</button>' : "");
+  }
+  $("#mas")?.addEventListener("click", () => { mostradas += POR_PAGINA; pintar(); });
+}
+
+function abrirOferta(o) {
+  const fotos = fotoOferta(o);
+  const titulo = [o.marca, o.modelo, o.version].filter(Boolean).join(" ");
+  const datos = [o.anio, o.km != null ? `${fmt(o.km)} km` : "", o.cv ? `${o.cv} CV` : "", o.motor, o.combustible].filter(Boolean).join(" · ");
+  const videos = (o.videos || []).map((v) => seguraUrl(v.url)).filter(Boolean);
+  $("#ficha").innerHTML = `
+    <div class="ficha-cab">
+      <div><h2>${esc(titulo)}</h2><div class="datos">${esc(datos)}</div>
+      ${o.precio_eur ? `<div class="precio">${fmt(o.precio_eur)} €</div>` : ""}</div>
+      <button class="cerrar" id="cerrar">Cerrar</button>
+    </div>
+    ${fotos.length ? `<div class="galeria">${fotos.map((f) => `<a href="${esc(f)}" target="_blank" rel="noopener"><img src="${esc(f)}" alt="" loading="lazy"></a>`).join("")}</div>` : ""}
+    <div class="cuerpo">${publico(o.anuncio_texto) ? `<h4>Descripción</h4>${esc(publico(o.anuncio_texto))}` : ""}${publico(o.equipamiento) ? `<h4>Equipamiento</h4>${esc(publico(o.equipamiento))}` : ""}${videos.length ? `<h4>Vídeos</h4><div class="videos">${videos.map((v, k) => `<a href="${esc(v)}" target="_blank" rel="noopener">Ver vídeo ${k + 1}</a>`).join(" · ")}<br><small>Los vídeos pueden no cargar mientras la web principal esté bloqueada.</small></div>` : ""}<h4>¿Te interesa?</h4><button class="btn-interes" id="ficha-interes" style="max-width:320px">Me interesa</button>${o.codigo ? `<h4>Referencia</h4>${esc(o.codigo)}` : ""}</div>`;
+  $("#cerrar").onclick = () => $("#ficha").close();
+  $("#ficha-interes").onclick = () => abrirInteres("oferta", o.id, textoOferta(o));
+  if (!$("#ficha").open) $("#ficha").showModal();
+}
+
+// ===== "Me interesa" =====
+// Se guarda en Supabase (funciona aunque Cloudflare esté bloqueado) y además se ofrece WhatsApp.
+const textoOferta = (o) => [o.codigo ? `[${o.codigo}]` : "", o.marca, o.modelo, o.version, o.anio, o.precio_eur ? `${fmt(o.precio_eur)} €` : ""].filter(Boolean).join(" ");
+const textoSubasta = (s) => [s.titulo || [s.anio, s.marca, s.modelo].filter(Boolean).join(" "), s.subastera, s.fecha_subasta, n(s.precio_aed) ? `${fmt(s.precio_aed)} AED` : ""].filter(Boolean).join(" · ");
+const enlaceWA = (texto) => WHATSAPP ? `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}` : "";
+
+function abrirInteres(tipo, id, texto) {
+  const guardado = JSON.parse(localStorage.getItem("rc_contacto") || "{}");
+  $("#ficha").innerHTML = `
+    <div class="ficha-cab">
+      <div><h2>Me interesa</h2><div class="datos">${esc(texto)}</div></div>
+      <button class="cerrar" id="cerrar">Cerrar</button>
+    </div>
+    <form class="interes" id="form-interes" novalidate>
+      <label>Nombre<input name="nombre" required minlength="2" maxlength="80" autocomplete="name" value="${esc(guardado.nombre || "")}"></label>
+      <label>Teléfono (WhatsApp)<input name="telefono" required inputmode="tel" autocomplete="tel" placeholder="+34 600 000 000" value="${esc(guardado.telefono || "")}"></label>
+      <label>Mensaje (opcional)<textarea name="mensaje" rows="3" maxlength="1000" placeholder="¿Alguna pregunta?"></textarea></label>
+      <input class="trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn-interes" type="submit">Enviar</button>
+      <div id="interes-estado" role="status"></div>
+    </form>`;
+  $("#cerrar").onclick = () => $("#ficha").close();
+  if (!$("#ficha").open) $("#ficha").showModal();
+
+  $("#form-interes").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = e.target, est = $("#interes-estado"), btn = f.querySelector("button[type=submit]");
+    const nombre = f.nombre.value.trim(), telefono = f.telefono.value.trim(), mensaje = f.mensaje.value.trim();
+    if (f.web.value) return; // trampa para robots
+    if (nombre.length < 2) { est.className = "error"; est.textContent = "Escribe tu nombre."; return; }
+    if (!/^\+?[0-9 ]{9,18}$/.test(telefono)) { est.className = "error"; est.textContent = "Escribe un teléfono válido (solo números, con prefijo si no es español)."; return; }
+    btn.disabled = true; est.className = ""; est.textContent = "Enviando…";
+    localStorage.setItem("rc_contacto", JSON.stringify({ nombre, telefono }));
+    const textoWA = `Hola, soy ${nombre}. Me interesa: ${texto}${mensaje ? `. ${mensaje}` : ""}`;
+    let ok = false;
+    try {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/respaldo_interesados`, {
+        method: "POST",
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify({ tipo, referencia_id: String(id), referencia_texto: texto.slice(0, 300), nombre, telefono, mensaje: mensaje || null }),
+      });
+      ok = r.ok;
+      if (!ok) { const j = await r.json().catch(() => ({})); est.className = "error"; est.textContent = /Demasiados|saturado/.test(j.message || "") ? j.message : "No se ha podido enviar. Escríbenos por WhatsApp:"; }
+    } catch { est.className = "error"; est.textContent = "No se ha podido enviar. Escríbenos por WhatsApp:"; }
+    const wa = enlaceWA(textoWA);
+    if (ok) {
+      f.innerHTML = `<p class="ok">¡Recibido! Te contactaremos lo antes posible.</p>
+        ${wa ? `<p class="datos">Si quieres hablar ya, escríbenos por WhatsApp:</p><a class="btn-wa" href="${esc(wa)}" target="_blank" rel="noopener">Abrir WhatsApp</a>` : ""}`;
+    } else {
+      btn.disabled = false;
+      if (wa) est.insertAdjacentHTML("afterend", `<a class="btn-wa" href="${esc(wa)}" target="_blank" rel="noopener">Abrir WhatsApp</a>`);
+    }
+  };
+}
+
+// ===== Eventos =====
+async function cambiarVista(v) {
+  vista = v; mostradas = POR_PAGINA;
+  $("#tab-ofertas").setAttribute("aria-selected", v === "ofertas");
+  $("#tab-subastas").setAttribute("aria-selected", v === "subastas");
+  $("#fecha").hidden = v !== "subastas";
+  if (v === "subastas" && !fechasSubasta.length) {
+    $("#contenido").innerHTML = '<p class="estado">Cargando subastas…</p>';
+    try { await cargarSubastas(); } catch { $("#contenido").innerHTML = '<p class="estado">No se han podido cargar las subastas. Inténtalo en unos minutos.</p>'; return; }
+  }
+  pintar();
+}
+$("#tab-ofertas").onclick = () => cambiarVista("ofertas");
+$("#tab-subastas").onclick = () => cambiarVista("subastas");
+$("#buscar").oninput = () => { mostradas = POR_PAGINA; pintar(); };
+$("#fecha").onchange = async (e) => {
+  $("#contenido").innerHTML = '<p class="estado">Cargando…</p>';
+  await cargarSubastasDe(e.target.value); mostradas = POR_PAGINA; pintar();
+};
+$("#contenido").addEventListener("click", (e) => {
+  const bo = e.target.closest("[data-interes-oferta]");
+  if (bo) { e.stopPropagation(); const o = ofertas[Number(bo.dataset.interesOferta)]; return abrirInteres("oferta", o.id, textoOferta(o)); }
+  const bs = e.target.closest("[data-interes-subasta]");
+  if (bs) { const s = subastas.find((x) => x.id === bs.dataset.interesSubasta); if (s) abrirInteres("subasta", s.id, textoSubasta(s)); return; }
+  const t = e.target.closest(".tarjeta[data-i]");
+  if (t) abrirOferta(ofertas[Number(t.dataset.i)]);
+});
+$("#contenido").addEventListener("keydown", (e) => {
+  const t = e.target.closest(".tarjeta[data-i]");
+  if (e.target.closest("button")) return;
+  if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); abrirOferta(ofertas[Number(t.dataset.i)]); }
+});
+$("#ficha").addEventListener("click", (e) => { if (e.target === $("#ficha")) $("#ficha").close(); });
+if (location.hash === "#subastas") cambiarVista("subastas");
+
+// ===== Inicio =====
+(async () => {
+  cargarEstado();
+  try { await cargarOfertas(); if (vista === "ofertas") pintar(); }
+  catch { $("#contenido").innerHTML = '<p class="estado">No se han podido cargar las ofertas. Inténtalo en unos minutos.</p>'; }
+})();
+</script>
+</body>
+</html>
